@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Cluster Product Recommender</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(-45deg, #1e3c72, #2a5298, #1e3c72, #0f2167);
+            background-size: 400% 400%;
+            animation: gradientShift 8s ease-in-out infinite;
+            margin: 0;
+            padding: 20px 0;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Interactive Sparkle Background */
+        .sparkle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #fff;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: sparkleFloat 4s linear infinite;
+        }
+
+        .sparkle:nth-child(odd) {
+            background: #ffd700;
+            animation-duration: 6s;
+        }
+
+        .sparkle:nth-child(3n) {
+            background: #00bfff;
+            animation-duration: 5s;
+        }
+
+        @keyframes sparkleFloat {
+            0% {
+                transform: translateY(100vh) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+                transform: translateY(90vh) scale(1);
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-10vh) scale(0);
+                opacity: 0;
+            }
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0 30px 0;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo-container {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 20px auto;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(transparent, rgba(255,255,255,0.3), transparent);
+            animation: rotate 3s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .banking-icon {
+            width: 60px;
+            height: 60px;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="white"><path d="M10 20h80v60H10V20zm5 5v50h70V25H15zm10 10h10v10H25V35zm20 0h10v10H45V35zm20 0h10v10H65V35zm-40 20h10v10H25V55zm20 0h10v10H45V55zm20 0h10v10H65V55z"/><rect x="20" y="10" width="60" height="5" fill="white"/><rect x="15" y="15" width="70" height="3" fill="white"/></svg>') center/contain no-repeat;
+            position: relative;
+            z-index: 2;
+        }
+
+        header h1 {
+            color: #ffffff;
+            font-size: 2.2rem;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            letter-spacing: -0.5px;
+        }
+
+        .form-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            animation: slideUp 0.8s ease-out 0.2s both;
+            position: relative;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #667eea);
+            background-size: 200% 100%;
+            animation: shimmer 2s linear infinite;
+            border-radius: 20px 20px 0 0;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        select {
+            width: 100%;
+            padding: 15px 20px;
+            border-radius: 12px;
+            border: 2px solid #e1e8ed;
+            background: white;
+            font-size: 1rem;
+            margin-bottom: 25px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            appearance: none;
+            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23666" stroke-width="2"><polyline points="6,9 12,15 18,9"></polyline></svg>');
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 16px;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-1px);
+        }
+
+        select:hover {
+            border-color: #764ba2;
+            transform: translateY(-1px);
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.6s ease;
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.8;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .recommendation-card {
+            background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+            border-left: 5px solid #667eea;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            margin-top: 20px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .recommendation-card h3 {
+            color: #333;
+            margin: 0 0 20px 0;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            background: rgba(102, 126, 234, 0.05);
+            margin-bottom: 15px;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 3px solid #667eea;
+            transition: all 0.3s ease;
+            animation: slideInLeft 0.5s ease-out;
+            animation-fill-mode: both;
+        }
+
+        li:nth-child(1) { animation-delay: 0.1s; }
+        li:nth-child(2) { animation-delay: 0.2s; }
+        li:nth-child(3) { animation-delay: 0.3s; }
+        li:nth-child(4) { animation-delay: 0.4s; }
+        li:nth-child(5) { animation-delay: 0.5s; }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        li:hover {
+            background: rgba(102, 126, 234, 0.1);
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.1);
+        }
+
+        li strong {
+            color: #667eea;
+            font-size: 1.1rem;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .loading {
+            text-align: center;
+            color: #667eea;
+            font-size: 1.1rem;
+            padding: 20px;
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #667eea;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error {
+            color: #e74c3c;
+            background: rgba(231, 76, 60, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 3px solid #e74c3c;
+        }
+
+        /* Interactive cursor effect */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background: radial-gradient(circle 100px at var(--x, 0) var(--y, 0), rgba(255,255,255,0.05), transparent);
+            z-index: 1;
+            transition: opacity 0.3s ease;
+            opacity: 0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 15px;
+            }
+            
+            header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .form-container {
+                padding: 25px;
+                margin: 0 10px;
+            }
+            
+            .logo-container {
+                width: 100px;
+                height: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <div class="banking-icon"></div>
+            </div>
+            <h1>Customer Cluster Product Recommender</h1>
+        </header>
+
+        <div class="form-container">
+            <label for="clusterSelect">Select Customer Cluster:</label>
+            <select id="clusterSelect">
+                <option value="" disabled selected>Select a cluster</option>
+                <option value="high_earners">High Earners and Highly Educated</option>
+                <option value="skilled_labours">Retires and Skilled Labours</option>
+                <option value="low_earners">Services and Admin Low Earners</option>
+            </select>
+
+            <button id="recommendButton">Get Recommendations</button>
+
+            <div id="recommendation" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Interactive sparkle background
+        function createSparkle() {
+            const sparkle = document.createElement('div');
+            sparkle.className = 'sparkle';
+            sparkle.style.left = Math.random() * 100 + '%';
+            sparkle.style.animationDelay = Math.random() * 2 + 's';
+            sparkle.style.animationDuration = (Math.random() * 3 + 4) + 's';
+            document.body.appendChild(sparkle);
+
+            setTimeout(() => {
+                sparkle.remove();
+            }, 7000);
+        }
+
+        // Create sparkles continuously
+        setInterval(createSparkle, 200);
+
+        // Interactive cursor effect
+        let mouseX = 0, mouseY = 0;
+        let isMoving = false;
+        
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            document.body.style.setProperty('--x', mouseX + 'px');
+            document.body.style.setProperty('--y', mouseY + 'px');
+            
+            if (!isMoving) {
+                document.body.style.setProperty('--cursor-opacity', '1');
+                isMoving = true;
+            }
+            
+            clearTimeout(window.cursorTimeout);
+            window.cursorTimeout = setTimeout(() => {
+                isMoving = false;
+                document.body.style.setProperty('--cursor-opacity', '0');
+            }, 100);
+        });
+
+        // Mock recommendations data
+        const mockRecommendations = {
+            high_earners: [
+                {
+                    product: "Premium Investment Portfolio",
+                    justification: "High net worth individuals benefit from diversified investment options with potential for significant returns."
+                },
+                {
+                    product: "Private Banking Services",
+                    justification: "Personalized banking with dedicated relationship managers for sophisticated financial needs."
+                },
+                {
+                    product: "Corporate Credit Cards",
+                    justification: "Advanced rewards and business expense management tools for high-earning professionals."
+                },
+                {
+                    product: "Wealth Management Advisory",
+                    justification: "Expert financial planning and estate management services for affluent customers."
+                },
+                {
+                    product: "International Banking Package",
+                    justification: "Global banking solutions for customers with international business or travel needs."
+                }
+            ],
+            skilled_labours: [
+                {
+                    product: "Retirement Savings Account",
+                    justification: "Tax-advantaged savings options designed for retirement planning and long-term financial security."
+                },
+                {
+                    product: "Home Equity Line of Credit",
+                    justification: "Access to home equity for major expenses like home improvements or education funding."
+                },
+                {
+                    product: "Fixed Deposit Accounts",
+                    justification: "Stable, guaranteed returns suitable for conservative investors nearing or in retirement."
+                },
+                {
+                    product: "Health Savings Account",
+                    justification: "Tax-free savings for medical expenses, especially important for retirees and older workers."
+                },
+                {
+                    product: "Personal Loans",
+                    justification: "Flexible financing options for unexpected expenses or planned purchases at competitive rates."
+                }
+            ],
+            low_earners: [
+                {
+                    product: "Basic Checking Account",
+                    justification: "Low-fee or fee-free banking with essential services for budget-conscious customers."
+                },
+                {
+                    product: "Secured Credit Card",
+                    justification: "Build or rebuild credit history with a manageable secured credit card option."
+                },
+                {
+                    product: "Micro-Savings Program",
+                    justification: "Start saving with small amounts through automated round-up programs and low minimum balances."
+                },
+                {
+                    product: "Financial Literacy Workshops",
+                    justification: "Free educational resources to help improve financial knowledge and money management skills."
+                },
+                {
+                    product: "Emergency Fund Account",
+                    justification: "High-yield savings specifically designed for building emergency reserves with easy access."
+                }
+            ]
+        };
+
+        document.getElementById('recommendButton').addEventListener('click', function () {
+            const select = document.getElementById('clusterSelect');
+            const cluster = select.value;
+            const resultContainer = document.getElementById('recommendation');
+            const button = document.getElementById('recommendButton');
+
+            if (!cluster) {
+                resultContainer.style.display = 'block';
+                resultContainer.className = 'recommendation-card';
+                resultContainer.innerHTML = '<p class="error"><strong>⚠️ Please select a cluster.</strong></p>';
+                return;
+            }
+
+            // Show loading state
+            button.disabled = true;
+            button.textContent = 'Processing...';
+            resultContainer.style.display = 'block';
+            resultContainer.className = 'recommendation-card';
+            resultContainer.innerHTML = '<div class="loading">Generating personalized recommendations</div>';
+
+            // Simulate processing time
+            setTimeout(() => {
+                const recommendations = mockRecommendations[cluster];
+                let html = '<h3>🎯 Top 5 Product Recommendations</h3><ul>';
+                recommendations.forEach((rec) => {
+                    html += `<li><strong>${rec.product}</strong>${rec.justification}</li>`;
+                });
+                html += '</ul>';
+                resultContainer.innerHTML = html;
+
+                // Reset button
+                button.disabled = false;
+                button.textContent = 'Get Recommendations';
+            }, 1200);
+        });
+
+        // Enhanced select interaction
+        const select = document.getElementById('clusterSelect');
+        select.addEventListener('change', function() {
+            this.style.transform = 'scale(1.02)';
+            setTimeout(() => {
+                this.style.transform = 'scale(1)';
+            }, 150);
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && document.activeElement === select && select.value) {
+                document.getElementById('recommendButton').click();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# requirements.txt
+flask==3.0.3
+pandas
+python-dotenv
+openai
+gunicorn==23.0.0
+google-cloud-bigquery

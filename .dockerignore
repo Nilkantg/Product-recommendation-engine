@@ -1,0 +1,103 @@
+# Git and version control
+.git
+.gitignore
+
+# Docker-related files 
+Dockerfile
+.dockerignore
+docker-compose.yml
+.docker-compose.yml
+
+# Environment and secrets 
+.env
+.env.local
+.env.*.local
+
+# Python virtual environments and caches
+venv/
+env/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+ENV/
+
+# Byte-compiled / optimized files
+*.py[cod]
+*$py.class
+
+# Build and distribution artifacts
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Testing and coverage
+.tox/
+.coverage
+.coverage.*
+.cache
+.pytest_cache/
+htmlcov/
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+
+# Logs and runtime data
+*.log
+logs/
+*.pid
+*.seed
+*.pid.lock
+
+# IDE and editor files (VSCode, PyCharm, etc.)
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS-specific files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Sensitive or local configs (e.g., for your Google credentials)
+credentials/
+*.json  
+GOOGLE_APPLICATION_CREDENTIALS  
+
+# Documentation builds
+docs/_build/
+
+# Jupyter (if applicable)
+.ipynb_checkpoints
+
+# Mypy
+.mypy_cache/
+
+# Flask-specific 
+instance/
+.webassets-cache
+
+# Other common ignores
+README.md  
